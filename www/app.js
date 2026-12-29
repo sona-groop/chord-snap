@@ -181,6 +181,8 @@ document.addEventListener("keydown", ev => {
   audio(); const evs = CS.key(G, k, zone); if (evs) { ev.preventDefault(); run(evs); }
 });
 document.addEventListener("paste", ev => { const t = document.activeElement; if (t && t.tagName === "INPUT" && t.type === "text") return; ev.preventDefault(); const evs = CS.key(G, pasteMoved ? "ctrl+shift+v" : "ctrl+v", null, (ev.clipboardData ? ev.clipboardData.getData("text/plain") : "").slice(0, 5000)); pasteMoved = false; run(evs || []); });
+// The phone closed the app while you chose a place or a file; Android finished the work, and this is the answer.
+window.appLate = (ok, data) => run(CS.act(G, "saved", !ok ? "Sorry, the file could not be saved." : data === "yes" ? "The file is saved." : "Not saved."));
 window.appBack = () => { const v = CS.view(G); if (v.back) { act(v.back); return true; } return false; };
 window.appPause = () => { if (G.playing) { act("play"); } };
 

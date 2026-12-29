@@ -4,7 +4,7 @@
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 var CS = (function () {
 "use strict";
-var VERSION = "1.0.0", NAME = "Chord Snap", T = CST, Y = CSY, MAX = 32, MAXBEATS = 128, LOW = 48, KEYS = 36;
+var VERSION = "1.0.1", NAME = "Chord Snap", T = CST, Y = CSY, MAX = 32, MAXBEATS = 128, LOW = 48, KEYS = 36;
 var clone = function (x) { return JSON.parse(JSON.stringify(x)); }, clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
 var plural = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); }, cap = function (s) { return s[0].toUpperCase() + s.slice(1); };
 var DEFAULTS = { talk: "auto", rate: 1, preview: true, duck: true, volume: 80, names: "names", large: false, contrast: false, ui: true };
