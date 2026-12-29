@@ -1,0 +1,10 @@
+# Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Chord Snap
+Comment=Build chords and loops with the arrow keys, copy and paste them, and train your ear.
+Exec=chord-snap
+Icon=org.sona.ChordSnap
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=music;chords;loops;progression;ear training;MIDI;accessible;blind;
