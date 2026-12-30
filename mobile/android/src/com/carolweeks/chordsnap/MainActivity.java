@@ -45,6 +45,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private static final int SAVE = 7;
     // The request that waits until you have chosen where the file goes.
     private int saving = 0;
+    // Android may close the app while you choose. Then the app starts afresh, and this is what the page still has to hear.
+    private boolean late = false, loaded = false;
+    private String lateWord = null;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -62,8 +65,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(new Bridge(), "AppNative");
         setContentView(web);
         tts = new TextToSpeech(this, this);
-        if (state != null) web.restoreState(state);
-        else web.loadUrl(START);
+        if (state != null) { saving = state.getInt("saving", 0); late = saving != 0; }
+        if (state == null || web.restoreState(state) == null) web.loadUrl(START);
     }
 
     @Override
@@ -92,7 +95,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+    protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); out.putInt("saving", saving); }
 
     @Override
     protected void onPause() {
@@ -129,6 +132,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) { return !HOST.equals(req.getUrl().getHost()); }
+        @Override
+        public void onPageFinished(WebView view, String url) { loaded = true; sayLate(); }
         private String mime(String p) {
             if (p.endsWith(".html")) return "text/html";
             if (p.endsWith(".js")) return "application/javascript";
@@ -138,7 +143,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
     }
 
+    private void sayLate() { if (loaded && lateWord != null) { web.evaluateJavascript(lateWord, null); lateWord = null; } }
+
     private void reply(final int id, final boolean ok, final String data) {
+        if (late) { late = false; runOnUiThread(() -> { lateWord = "window.appLate && appLate(" + ok + "," + JSONObject.quote(data == null ? "" : data) + ")"; sayLate(); }); return; }
         final String js = "window.appReply && appReply(" + id + "," + ok + "," + JSONObject.quote(data == null ? "" : data) + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
